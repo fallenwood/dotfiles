@@ -64,4 +64,5 @@ if [[ -n "${EXEC_FISH_ONCE}" ]]; then
   exec fish
 fi
 
-eval "$(/home/vbox/.local/bin/mise activate bash)"
+# eval "$(/home/vbox/.local/bin/mise activate bash)"
+eval "$(~/.local/bin/mise activate bash)"

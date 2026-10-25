@@ -41,7 +41,7 @@ export PATH=$HOME/.local/opt/clang/bin:$PATH
 # export PATH=$HOME/.local/opt/gcc/bin:$PATH
 # export PATH=$HOME/.local/opt/qemu/bin:$PATH
 export PATH=$HOME/.local/bin:$PATH
-export PATH=$HOME/.local/opt/dotnet:$PATH
+#export PATH=$HOME/.local/opt/dotnet:$PATH
 export PATH=$HOME/.local/opt/bazel:$PATH
 export PATH=$HOME/.local/opt/gcc_musl/bin:$PATH
 export PATH=$HOME/.local/opt/gcc_riscv_musl/bin:$PATH
@@ -67,6 +67,8 @@ export PATH=$HOME/.local/opt/bun:$PATH
 export PATH=$HOME/.local/opt/bun/bin:$PATH
 export PATH=$HOME/.bun/bin:$PATH
 export PATH=$HOME/.local/opt/bflat:$PATH
+export PATH=$HOME/.local/opt/vscode:$PATH
+export PATH=$HOME/.local/opt/vscode/bin:$PATH
 
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$HOME/.local/opt/asdf:$PATH"
 
@@ -95,9 +97,9 @@ if command -v dnf > /dev/null; then
   alias dnfnw="sudo dnf --setopt=install_weak_deps=False"
 fi
 
-if command -v dotnet > /dev/null; then
-  export DOTNET_ROOT="$(dotnet --info | grep Base | cut -d ':' -f 2 | xargs dirname | xargs dirname)"
-fi
+#if command -v dotnet > /dev/null; then
+#  export DOTNET_ROOT="$(dotnet --info | grep Base | cut -d ':' -f 2 | xargs dirname | xargs dirname)"
+#fi
 
 #export DOTNET_ROOT=$HOME/.local/opt/dotnet
 
