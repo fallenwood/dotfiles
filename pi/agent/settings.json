@@ -1,17 +1,15 @@
 {
   "defaultProvider": "power-copilot",
   "defaultModel": "gpt-6.1-sol",
-  "lastChangelogVersion": "1.4.0",
-  "defaultProvider": "power-copilot",
+  "lastChangelogVersion": "1.5.2",
   "defaultThinkingLevel": "high",
   "theme": "dark",
   "packages": [
-    "git:github.com/fallenwood/pi-power-copilot"
+    "git:github.com/fallenwood/pi-power-copilot",
+    "git:github.com/microsoft/TokenEconomizer",
+    "npm:pi-cached-compaction"
   ],
-  "enabledModels": [
-    "power-copilot/gpt-6.1-sol",
-    "power-copilot/gpt-6-astra",
-    "power-copilot/gpt-6-luna",
-    "power-copilot/mai-code-1.1-flash"
-  ]
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-cached-compaction\",\"scope\":\"user\"}": "0.2.0"
+  }
 }
