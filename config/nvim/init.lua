@@ -30,32 +30,21 @@ function setVimOption(o)
   o.lazyredraw = false
   o.synmaxcol = 240
   o.updatetime = 250
-
-  o.clipboard = {
-      name = 'OSC 52',
-      copy = {
-        ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
-        ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
-      },
-      paste = {
-        ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
-        ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
-      },
-    }
 end
 
 function setVimGlobal(g)
   -- g.mapleader = "<space>"
   g.mapleader = " "
+  g.clipboard = "osc52"
 end
 
 function runTreeSitterFold()
   vim.api.nvim_create_autocmd({'BufEnter','BufAdd','BufNew','BufNewFile','BufWinEnter'}, {
-  group = vim.api.nvim_create_augroup('TS_FOLD_WORKAROUND', {}),
-  callback = function()
-    vim.opt.foldmethod     = 'expr'
-    vim.opt.foldexpr       = 'nvim_treesitter#foldexpr()'
-  end
+    group = vim.api.nvim_create_augroup('TS_FOLD_WORKAROUND', {}),
+    callback = function()
+      vim.opt.foldmethod = 'expr'
+      vim.opt.foldexpr = vim.treesitter.foldexpr
+    end
   })
 end
 
@@ -86,10 +75,10 @@ function setupLsp()
   end
   local opts = {
     noremap = true,
-    slient = true,
+    silent = true,
   }
 
-  vim.keymap.set('n', '<leader>qf', quickfix, {})
+  vim.keymap.set('n', '<leader>qf', quickfix, opts)
 end
 
 setVimOption(vim.opt)

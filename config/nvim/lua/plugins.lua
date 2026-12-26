@@ -24,29 +24,30 @@ local ensureLazy = function()
   return true
 end
 function setupVimpack(plugins)
-  -- Stage 1: Add the enabled plugins
-  for _, plugin in ipairs(plugins) do
-    local dependencies = plugin["dependencies"] or {}
-    local version = plugin["branch"]
-      local enabled = utils.isEnabled(plugin)
+  local specs = {}
 
-    if enabled then
-      for _, dependency in ipairs(dependencies) do
-        vim.pack.add({
-          {
-            src = dependency,
-            version = version,
-          }
-        })
+  -- Stage 1: Initialize and add the enabled plugins and their dependencies.
+  for _, plugin in ipairs(plugins) do
+    if utils.isEnabled(plugin) then
+      if plugin.init then
+        plugin.init()
       end
 
-      vim.pack.add({
-        {
-          src = plugin[1],
-        }
+      for _, dependency in ipairs(plugin.dependencies or {}) do
+        if type(dependency) == "string" then
+          dependency = { src = dependency }
+        end
+        table.insert(specs, dependency)
+      end
+
+      table.insert(specs, {
+        src = plugin[1],
+        version = plugin.version or plugin.branch,
       })
     end
   end
+
+  vim.pack.add(specs, { load = true })
 
   -- Stage 2: Build the plugins
   for _, plugin in ipairs(plugins) do

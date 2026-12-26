@@ -19,7 +19,7 @@ local module = {
       cmp.setup({
         sources = cmp.config.sources({
           { name = "nvim_lsp", },
-          { name = "cmp-nvim-lsp-signature-help" },
+          { name = "nvim_lsp_signature_help" },
           { name = "buffer", },
           { name = "async_path", },
         }),
@@ -62,14 +62,14 @@ local module = {
   {
     "https://github.com/neovim/nvim-lspconfig",
     config = function()
-      local disable_treesitter = function(client)
+      local disable_treesitter = function(client, bufnr)
         if client.server_capabilities.semanticTokensProvider then
           vim.treesitter.stop(bufnr)
         end
       end
 
       local on_attach = function(client, bufnr)
-        disable_treesitter(client)
+        disable_treesitter(client, bufnr)
       end
 
       local setup = function(name, settings)
@@ -79,7 +79,6 @@ local module = {
         lsp.enable(name)
       end
 
-      local lsp = load("lspconfig")
       local cmp_nvim_lsp = load("cmp_nvim_lsp")
       local capabilities = cmp_nvim_lsp.default_capabilities()
       local ruff = false
@@ -113,8 +112,8 @@ local module = {
 
       setup("lexical", {
         cmd = { "/home/vbox/.local/bin/expert" },
-        root_dir = function(fname)
-          return lsp.util.root_pattern("mix.exs", ".git")(fname) or vim.loop.cwd()
+        root_dir = function(bufnr, on_dir)
+          on_dir(vim.fs.root(bufnr, { "mix.exs", ".git" }) or vim.fn.getcwd())
         end,
         filetypes = { "elixir", "eelixir", "heex", "ex", "exs" },
         settings = {},
@@ -137,8 +136,14 @@ local module = {
             "utf-8",
             "--languageserver",
           },
-          root_dir = function(fname)
-            return lsp.util.root_pattern("*.csproj", "*.sln", "*.slnx", ".git")(fname) or vim.loop.cwd()
+          root_dir = function(bufnr, on_dir)
+            local markers = {
+              function(name) return name:match("%.csproj$") end,
+              function(name) return name:match("%.sln$") end,
+              function(name) return name:match("%.slnx$") end,
+              ".git",
+            }
+            on_dir(vim.fs.root(bufnr, markers) or vim.fn.getcwd())
           end,
           filetypes = { "cs", "csx" },
         })
@@ -152,12 +157,11 @@ local module = {
       elseif csharp == "roslyn_ls" then
         setup("roslyn_ls", {
           cmd = {
-            "/home/vbox/.local/opt/Microsoft.CodeAnalysis.LanguageServer/Microsoft.CodeAnalysis.LanguageServer",
+            "/home/vbox/.dotnet/tools/roslyn-language-server",
             "--logLevel",
-            "Information",
-            "--extensionLogDirectory",
-            vim.fs.joinpath(vim.uv.os_tmpdir(), "roslyn_ls/logs"),
-            "--stdio",
+            "Warning",
+            "--autoLoadProjects",
+            "--stdio"
           },
           capabilities = capabilities,
         })
@@ -203,22 +207,14 @@ local module = {
       setup("serve_d", { capabilities = capabilities })
       setup("zls", { capabilities = capabilities })
 
+      local ocamllsp = vim.lsp.config.ocamllsp
       setup("ocamllsp", {
         -- cmd = {"/home/vbox/.opam/def/bin/ocamllsp"},
         cmd = { "opam", "exec", "--", "ocamllsp" },
         filetypes = { "ocaml", "ml", "mli" },
         capabilities = capabilities,
         on_attach = function(client, bufnr)
-          --[[
-          if client.supports_method("textDocument/formatting") then
-            vim.api.nvim_create_autocmd("BufWritePre", {
-              buffer = bufnr,
-              callback = function()
-                vim.lsp.buf.format({ bufnr = bufnr })
-              end,
-            })
-          end
-          --]]
+          ocamllsp.on_attach(client, bufnr)
           on_attach(client, bufnr)
         end,
       })
