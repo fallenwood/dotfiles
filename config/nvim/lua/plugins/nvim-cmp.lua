@@ -204,7 +204,14 @@ local module = {
         })
       end
       -- .setup("gopls", {capabilities = capabilities })
-      setup("serve_d", { capabilities = capabilities })
+      setup("serve_d", {
+        capabilities = capabilities,
+        settings = {
+          dfmt = {
+            braceStyle = "stroustrup",
+          },
+        },
+      })
       setup("zls", { capabilities = capabilities })
 
       local ocamllsp = vim.lsp.config.ocamllsp
